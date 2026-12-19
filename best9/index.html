@@ -3605,9 +3605,10 @@ var downloadsCapPromise = (window.claude && window.claude.use)
   back.innerHTML =
     '<div class="sh-box" role="dialog" aria-label="結果カード">' +
     '<img id="sh-img" alt="結果カード画像">' +
-    '<p class="sh-tip">① 画像を<b>長押し</b>して「写真に追加／画像を保存」（パソコンは右クリックで保存）<br>② 下の「Xで投稿する」を押し、画像アイコンから保存した画像を選んで添付</p>' +
+    '<p class="sh-tip">① 画像を<b>長押し</b>して「写真に追加／画像を保存」（パソコンは右クリックで保存）。保存できないときは下の「画像だけを開く」<br>② 下の「Xで投稿する」を押し、画像アイコンから保存した画像を選んで添付</p>' +
     '<button class="sh-btn main" id="sh-post" type="button">Xで投稿する</button>' +
     '<button class="sh-btn" id="sh-share" type="button" style="display:none">画像つきで共有（対応端末のみ）</button>' +
+    '<button class="sh-btn" id="sh-open" type="button">画像だけを開く（開いた画像を長押しで保存）</button>' +
     '<button class="sh-btn" id="sh-save" type="button">画像ファイルとして保存</button>' +
     '<button class="sh-btn" id="sh-close" type="button">閉じる</button>' +
     '</div>';
@@ -3636,6 +3637,14 @@ var downloadsCapPromise = (window.claude && window.claude.use)
     if (!cur || !cur.blob) return;
     var file = new File([cur.blob], cur.result.prefLabel + "ベストナイン.png", { type: "image/png" });
     navigator.share({ files: [file], text: "【" + cur.result.prefLabel + "ベストナイン】 #出身県ベストナイン" }).catch(function () {});
+  });
+
+  document.getElementById("sh-open").addEventListener("click", function () {
+    if (!cur) return;
+    // 画像そのものを新しいタブで開く。アプリ内ブラウザでも長押し保存が効きやすい
+    var src = cur.blob ? URL.createObjectURL(cur.blob) : document.getElementById("sh-img").src;
+    var w = window.open(src, "_blank");
+    if (!w) { location.href = src; }
   });
 
   document.getElementById("sh-save").addEventListener("click", function () {
